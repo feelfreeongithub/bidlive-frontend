@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  /* Fonts */
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+
+  /* Brand colours from the mockup */
+  --color-brand: #C2410C;       /* main orange: buttons, accents */
+  --color-brand-dark: #9A3412;  /* hover, text on light orange */
+  --color-brand-soft: #FFF7ED;  /* light orange backgrounds */
+  --color-brand-tint: #FFEDD5;  /* image placeholders, highlights */
+}
+
+@layer base {
+  body {
+    @apply bg-stone-50 text-stone-900 font-sans antialiased;
+  }
+}
