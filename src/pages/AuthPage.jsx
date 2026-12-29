@@ -1,7 +1,8 @@
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import useAuth from "../hooks/useAuth";
 import { useState } from "react";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
+import useAuth from "../hooks/useAuth";
+import { getRedirectPath } from "../utils/routes";
 
 function Field({ id, label, ...inputProps }) {
   return (
@@ -68,10 +69,10 @@ function Check({ children }) {
 }
 
 export default function AuthPage() {
-  const { isLoggedIn, login, signup } = useAuth();
-  const navigate = useNavigate();
+  const { user, login, signup } = useAuth();
   const location = useLocation();
-  const redirectTo = location.state?.from?.pathname || "/";
+  // The page the user wanted before being sent to login (if any)
+  const from = location.state?.from?.pathname;
 
   const [mode, setMode] = useState("signup");
   const [role, setRole] = useState("bidder");
@@ -79,10 +80,11 @@ export default function AuthPage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Already logged in? No need to see this page
-  if (isLoggedIn) return <Navigate to={redirectTo} replace />;
+  // Logged in (already, or just now): send them to the right page for their role
+  if (user) return <Navigate to={getRedirectPath(from, user.role)} replace />;
 
   const isSignup = mode === "signup";
+
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -102,7 +104,7 @@ export default function AuthPage() {
       } else {
         await login(form.email, form.password);
       }
-      navigate(redirectTo, { replace: true });
+      // No navigate here: once `user` is set, the <Navigate> above redirects
     } catch (err) {
       setError(err.message);
     } finally {
@@ -111,7 +113,9 @@ export default function AuthPage() {
   };
 
   const tabClass = (active) =>
-    `flex-1 min-h-11 rounded-[9px] text-sm font-semibold ${active ? "bg-white shadow-sm text-stone-900" : "text-stone-600"}`;
+    `flex-1 min-h-11 rounded-[9px] text-sm font-semibold ${
+      active ? "bg-white shadow-sm text-stone-900" : "text-stone-600"
+    }`;
 
   const roleClass = (active) =>
     `flex flex-col items-start gap-1 rounded-xl border-[1.5px] px-3.5 py-3 text-left ${
@@ -172,7 +176,7 @@ export default function AuthPage() {
 
       {/* Form */}
       <div className="flex flex-[1_1_460px] items-center justify-center px-6 py-12">
-        <div className="flex w-full max-w-[400px] flex-col gap-5">
+        <div className="flex w-full max-w-100 flex-col gap-5">
           <div
             role="tablist"
             aria-label="Account"

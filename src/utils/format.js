@@ -1,7 +1,7 @@
 // ₹18500 → "₹18,500"
 export const formatPrice = (amount) => {
   if (amount === null || amount === undefined) return "—";
-  return "₹" + Number(amount).toLocaleString("en-IN");   //Indian number format, 18500 → 18,500 (aur 100000 → 1,00,000, lakh style)
+  return "₹" + Number(amount).toLocaleString("en-IN"); //Indian number format, 18500 → 18,500 (aur 100000 → 1,00,000, lakh style)
 };
 
 // Milliseconds left → "2h 05m", "12:40", or "Ended"
@@ -29,3 +29,13 @@ export const formatDateTime = (date) =>
     hour: "numeric",
     minute: "2-digit",
   });
+
+
+  //"John Doe" -> "JD"
+export const getInitials = (name = "") =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || "")
+    .join("");
