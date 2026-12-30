@@ -4,7 +4,7 @@ export const formatPrice = (amount) => {
   return "₹" + Number(amount).toLocaleString("en-IN"); //Indian number format, 18500 → 18,500 (aur 100000 → 1,00,000, lakh style)
 };
 
-// Milliseconds left → "2h 05m", "12:40", or "Ended"
+// Milliseconds left → "1d 04:12:09", "02:55:12", "12:40", or "Ended"
 export const formatTimeLeft = (ms) => {
   if (ms <= 0) return "Ended";
 
@@ -16,8 +16,8 @@ export const formatTimeLeft = (ms) => {
 
   const pad = (n) => String(n).padStart(2, "0");
 
-  if (days > 0) return `${days}d ${hours}h`;
-  if (hours > 0) return `${hours}h ${pad(minutes)}m`;
+  if (days > 0) return `${days}d ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+  if (hours > 0) return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
   return `${pad(minutes)}:${pad(seconds)}`;
 };
 
@@ -30,8 +30,7 @@ export const formatDateTime = (date) =>
     minute: "2-digit",
   });
 
-
-  //"John Doe" -> "JD"
+//"John Doe" -> "JD"
 export const getInitials = (name = "") =>
   name
     .trim()
