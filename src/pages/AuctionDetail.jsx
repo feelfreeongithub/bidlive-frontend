@@ -151,7 +151,7 @@ export default function AuctionDetail() {
         </div>
 
         {/* Right: bid panel */}
-        <BidPanel auction={auction} />
+        <BidPanel auction={auction} onBidPlaced={reload} />
       </div>
     </div>
   );

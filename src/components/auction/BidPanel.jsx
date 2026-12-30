@@ -2,10 +2,11 @@ import { Trophy, Crown } from "lucide-react";
 import useNow from "../../hooks/useNow";
 import useAuth from "../../hooks/useAuth";
 import Countdown from "./Countdown";
+import BidForm from "./BidForm";
 import { formatDateTime, formatPrice } from "../../utils/format";
 
-// Right-side panel: price, countdown and status. The bid form goes in `children` (5c).
-export default function BidPanel({ auction, children }) {
+// Right-side panel: price, countdown, status and the bid form
+export default function BidPanel({ auction, onBidPlaced }) {
   const now = useNow();
   const { user } = useAuth();
 
@@ -13,8 +14,11 @@ export default function BidPanel({ auction, children }) {
   const msToEnd = new Date(auction.endTime).getTime() - now;
   const msToStart = new Date(auction.startTime).getTime() - now;
   const hasBids = bidCount > 0;
+
+  // Logged-in user has `id`, populated highestBidder has `_id`
+  const userId = user?._id || user?.id;
   const isLeading = Boolean(
-    user && highestBidder && highestBidder._id === user._id,
+    userId && highestBidder && String(highestBidder._id) === String(userId),
   );
 
   return (
@@ -34,7 +38,7 @@ export default function BidPanel({ auction, children }) {
         <p className="mt-1 text-sm text-stone-500">
           {bidCount} {bidCount === 1 ? "bid" : "bids"}
           {highestBidder && status !== "ended" && (
-            <> · leading: {highestBidder.name}</>
+            <> · leading: {isLeading ? "You" : highestBidder.name}</>
           )}
         </p>
       </div>
@@ -103,7 +107,14 @@ export default function BidPanel({ auction, children }) {
         </p>
       )}
 
-      {children}
+      {/* Bid form: only while the auction is actually running */}
+      {status === "live" && msToEnd > 0 && (
+        <BidForm
+          auction={auction}
+          isLeading={isLeading}
+          onBidPlaced={onBidPlaced}
+        />
+      )}
     </aside>
   );
 }
