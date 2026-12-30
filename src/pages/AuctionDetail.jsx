@@ -6,6 +6,7 @@ import ImageGallery from "../components/auction/ImageGallery";
 import { formatDateTime, formatPrice, getInitials } from "../utils/format";
 import EmptyState from "../components/ui/EmptyState";
 import BidPanel from "../components/auction/BidPanel";
+import BidHistory from "../components/auction/BidHistory";
 
 const STATUS_BADGE = {
   live: { label: "Live", className: "bg-red-50 text-red-700" },
@@ -133,6 +134,7 @@ export default function AuctionDetail() {
               <DetailRow label="Ends" value={formatDateTime(auction.endTime)} />
             </dl>
           </section>
+          <BidHistory auctionId={auction._id} bidCount={auction.bidCount} />
 
           {auction.seller && (
             <section className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4">
