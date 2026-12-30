@@ -5,6 +5,7 @@ import { getAuction } from "../api/auctions";
 import ImageGallery from "../components/auction/ImageGallery";
 import { formatDateTime, formatPrice, getInitials } from "../utils/format";
 import EmptyState from "../components/ui/EmptyState";
+import BidPanel from "../components/auction/BidPanel";
 
 const STATUS_BADGE = {
   live: { label: "Live", className: "bg-red-50 text-red-700" },
@@ -149,18 +150,8 @@ export default function AuctionDetail() {
           )}
         </div>
 
-        {/* Right: bid panel (built in 5b) */}
-        <aside className="rounded-2xl border border-stone-200 bg-white p-5 lg:sticky lg:top-6">
-          <p className="text-xs font-medium text-stone-500">
-            {auction.bidCount > 0 ? "Current bid" : "Starting bid"}
-          </p>
-          <p className="font-display text-3xl font-semibold">
-            {formatPrice(auction.currentPrice)}
-          </p>
-          <p className="mt-1 text-sm text-stone-500">
-            {auction.bidCount} {auction.bidCount === 1 ? "bid" : "bids"}
-          </p>
-        </aside>
+        {/* Right: bid panel */}
+        <BidPanel auction={auction} />
       </div>
     </div>
   );
