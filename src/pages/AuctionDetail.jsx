@@ -1,6 +1,167 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, SearchX } from "lucide-react";
+import useApi from "../hooks/useApi";
+import { getAuction } from "../api/auctions";
+import ImageGallery from "../components/auction/ImageGallery";
+import { formatDateTime, formatPrice, getInitials } from "../utils/format";
+import EmptyState from "../components/ui/EmptyState";
+
+const STATUS_BADGE = {
+  live: { label: "Live", className: "bg-red-50 text-red-700" },
+  approved: { label: "Upcoming", className: "bg-blue-50 text-blue-700" },
+  ended: { label: "Ended", className: "bg-stone-100 text-stone-600" },
+  pending: { label: "Pending review", className: "bg-amber-50 text-amber-700" },
+  rejected: { label: "Rejected", className: "bg-stone-100 text-stone-600" },
+};
+
+// "like_new" → "Like new"
+const toLabel = (value = "") => {
+  const text = value.replace(/_/g, " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+function DetailRow({ label, value }) {
+  return (
+    <div className="flex justify-between gap-4 py-2.5 text-sm">
+      <dt className="text-stone-500">{label}</dt>
+      <dd className="text-right font-medium text-stone-900">{value}</dd>
+    </div>
+  );
+}
 
 export default function AuctionDetail() {
   const { id } = useParams();
-  return <h1 className="font-display text-2xl font-semibold">Auction {id}</h1>;
+  const { data, loading, error, reload } = useApi(() => getAuction(id), id);
+  const auction = data?.auction;
+
+  if (loading && !auction) {
+    return (
+      <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+        <div className="aspect-4/3 animate-pulse rounded-2xl bg-stone-200" />
+        <div className="h-72 animate-pulse rounded-2xl bg-stone-200" />
+      </div>
+    );
+  }
+
+  if (error) {
+    const notFound = /not found/i.test(error);
+    return (
+      <EmptyState
+        icon={SearchX}
+        title={notFound ? "Auction not found" : "Couldn't load this auction"}
+        message={
+          notFound ? "It may have been removed or the link is wrong." : error
+        }
+        action={
+          notFound ? (
+            <Link
+              to="/"
+              className="mt-1 text-sm font-semibold text-brand hover:underline"
+            >
+              Browse live auctions
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={reload}
+              className="mt-1 text-sm font-semibold text-brand hover:underline"
+            >
+              Try again
+            </button>
+          )
+        }
+      />
+    );
+  }
+
+  if (!auction) return null;
+
+  const badge = STATUS_BADGE[auction.status];
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Link
+        to="/"
+        className="flex items-center gap-1.5 self-start text-[13px] font-medium text-stone-600 hover:text-stone-900"
+      >
+        <ArrowLeft size={15} /> Back to auctions
+      </Link>
+
+      <div className="grid items-start gap-8 lg:grid-cols-[1fr_360px]">
+        {/* Left: gallery + info */}
+        <div className="flex flex-col gap-7">
+          <ImageGallery images={auction.images} title={auction.title} />
+
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {badge && (
+                <span
+                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${badge.className}`}
+                >
+                  {badge.label}
+                </span>
+              )}
+              <span className="text-xs font-medium uppercase tracking-wide text-stone-500">
+                {toLabel(auction.category)}
+              </span>
+            </div>
+            <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight">
+              {auction.title}
+            </h1>
+            <p className="whitespace-pre-line text-[15px] leading-relaxed text-stone-600">
+              {auction.description}
+            </p>
+          </div>
+
+          <section className="rounded-2xl border border-stone-200 bg-white px-5 py-2">
+            <h2 className="sr-only">Details</h2>
+            <dl className="divide-y divide-stone-100">
+              <DetailRow label="Condition" value={toLabel(auction.condition)} />
+              <DetailRow
+                label="Starting price"
+                value={formatPrice(auction.startingPrice)}
+              />
+              <DetailRow
+                label="Minimum increment"
+                value={formatPrice(auction.minIncrement)}
+              />
+              <DetailRow
+                label="Starts"
+                value={formatDateTime(auction.startTime)}
+              />
+              <DetailRow label="Ends" value={formatDateTime(auction.endTime)} />
+            </dl>
+          </section>
+
+          {auction.seller && (
+            <section className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-tint text-sm font-semibold text-brand-dark">
+                {getInitials(auction.seller.name)}
+              </div>
+              <div>
+                <p className="text-sm font-semibold">{auction.seller.name}</p>
+                <p className="text-xs text-stone-500">
+                  Seller · member since{" "}
+                  {new Date(auction.seller.createdAt).getFullYear()}
+                </p>
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Right: bid panel (built in 5b) */}
+        <aside className="rounded-2xl border border-stone-200 bg-white p-5 lg:sticky lg:top-6">
+          <p className="text-xs font-medium text-stone-500">
+            {auction.bidCount > 0 ? "Current bid" : "Starting bid"}
+          </p>
+          <p className="font-display text-3xl font-semibold">
+            {formatPrice(auction.currentPrice)}
+          </p>
+          <p className="mt-1 text-sm text-stone-500">
+            {auction.bidCount} {auction.bidCount === 1 ? "bid" : "bids"}
+          </p>
+        </aside>
+      </div>
+    </div>
+  );
 }

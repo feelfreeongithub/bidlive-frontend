@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Search } from "lucide-react";
+import { Search, SearchX } from "lucide-react";
 import AuctionCard from "../components/auction/AuctionCard";
 import useApi from "../hooks/useApi";
 import { getAuctions } from "../api/auctions";
+import AuctionCardSkeleton from "../components/auction/AuctionCardSkeleton";
+import EmptyState from "../components/ui/EmptyState";
+import Pagination from "../components/ui/Pagination";
 
 const CATEGORIES = [
   { value: "", label: "All" },
@@ -22,6 +25,8 @@ const SORTS = [
   { value: "price_high", label: "Price: high to low" },
   { value: "newest", label: "Newest" },
 ];
+
+const LIMIT = 12;
 
 export default function Home() {
   // Filters live in the URL: /?category=art&sort=newest&search=camera&page=2
@@ -85,8 +90,21 @@ export default function Home() {
     updateParams({ search: searchInput.trim() });
   };
 
+  const goToPage = (p) => {
+    updateParams({ page: p === 1 ? "" : String(p) }); // page 1 keeps the URL clean
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const clearFilters = () => {
+    setSearchInput("");
+    setSearchParams({});
+  };
+
+  const hasFilters = Boolean(category || search);
+
   const auctions = data?.auctions || [];
   const total = data?.pagination?.total ?? 0;
+  const totalPages = Math.ceil(total / LIMIT);
 
   return (
     <div className="flex flex-col gap-6">
@@ -182,7 +200,7 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Results (states improved in 4c) */}
+      {/* Results */}
       {error ? (
         <div
           role="alert"
@@ -194,19 +212,49 @@ export default function Home() {
           </button>
         </div>
       ) : loading && !data ? (
-        <p className="text-sm text-stone-500">Loading auctions…</p>
-      ) : auctions.length === 0 ? (
-        <p className="text-sm text-stone-500">
-          No live auctions match your filters.
-        </p>
-      ) : (
-        <div
-          className={`grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-5 transition-opacity ${loading ? "opacity-60" : ""}`}
-        >
-          {auctions.map((auction) => (
-            <AuctionCard key={auction._id} auction={auction} />
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-5">
+          {Array.from({ length: 8 }, (_, i) => (
+            <AuctionCardSkeleton key={i} />
           ))}
         </div>
+      ) : auctions.length === 0 ? (
+        <EmptyState
+          icon={SearchX}
+          title={
+            hasFilters
+              ? "No auctions match your filters"
+              : "Nothing is live right now"
+          }
+          message={
+            hasFilters
+              ? "Try a different word or category."
+              : "New auctions go live all the time. Check back soon."
+          }
+          action={
+            hasFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="mt-1 h-10 rounded-[10px] bg-stone-900 px-4 text-sm font-semibold text-white hover:bg-stone-800"
+              >
+                Clear filters
+              </button>
+            )
+          }
+        />
+      ) : (
+        <>
+          <div
+            className={`grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-5 transition-opacity ${
+              loading ? "opacity-60" : ""
+            }`}
+          >
+            {auctions.map((auction) => (
+              <AuctionCard key={auction._id} auction={auction} />
+            ))}
+          </div>
+          <Pagination page={page} totalPages={totalPages} onChange={goToPage} />
+        </>
       )}
     </div>
   );
