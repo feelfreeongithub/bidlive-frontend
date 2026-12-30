@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, SearchX } from "lucide-react";
+import { ArrowLeft, Eye, SearchX } from "lucide-react";
 import useApi from "../hooks/useApi";
+import useAuctionSocket from "../hooks/useAuctionSocket";
 import { getAuction } from "../api/auctions";
 import ImageGallery from "../components/auction/ImageGallery";
 import { formatDateTime, formatPrice, getInitials } from "../utils/format";
@@ -34,6 +35,9 @@ function DetailRow({ label, value }) {
 export default function AuctionDetail() {
   const { id } = useParams();
   const { data, loading, error, reload } = useApi(() => getAuction(id), id);
+
+  const watchers = useAuctionSocket(id, reload);
+
   const auction = data?.auction;
 
   if (loading && !auction) {
@@ -106,6 +110,12 @@ export default function AuctionDetail() {
               <span className="text-xs font-medium uppercase tracking-wide text-stone-500">
                 {toLabel(auction.category)}
               </span>
+
+              {watchers > 0 && (
+                <span className="flex items-center gap-1 text-xs text-stone-500">
+                  <Eye size={14} /> {watchers} watching
+                </span>
+              )}
             </div>
             <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight">
               {auction.title}
@@ -134,6 +144,7 @@ export default function AuctionDetail() {
               <DetailRow label="Ends" value={formatDateTime(auction.endTime)} />
             </dl>
           </section>
+
           <BidHistory auctionId={auction._id} bidCount={auction.bidCount} />
 
           {auction.seller && (
