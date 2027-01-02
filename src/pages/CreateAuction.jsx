@@ -187,6 +187,7 @@ export default function CreateAuction() {
             id="description"
             name="description"
             rows={4}
+            maxLength={2000}
             value={form.description}
             onChange={handleChange}
             className={`${inputClass} h-auto py-2.5`}
