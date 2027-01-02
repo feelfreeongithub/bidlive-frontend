@@ -1,21 +1,14 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Eye, SearchX } from "lucide-react";
 import useApi from "../hooks/useApi";
 import useAuctionSocket from "../hooks/useAuctionSocket";
 import { getAuction } from "../api/auctions";
 import ImageGallery from "../components/auction/ImageGallery";
-import { formatDateTime, formatPrice, getInitials } from "../utils/format";
 import EmptyState from "../components/ui/EmptyState";
 import BidPanel from "../components/auction/BidPanel";
 import BidHistory from "../components/auction/BidHistory";
-
-const STATUS_BADGE = {
-  live: { label: "Live", className: "bg-red-50 text-red-700" },
-  approved: { label: "Upcoming", className: "bg-blue-50 text-blue-700" },
-  ended: { label: "Ended", className: "bg-stone-100 text-stone-600" },
-  pending: { label: "Pending review", className: "bg-amber-50 text-amber-700" },
-  rejected: { label: "Rejected", className: "bg-stone-100 text-stone-600" },
-};
+import { STATUS_BADGE } from "../utils/status";
+import { formatDateTime, formatPrice, getInitials } from "../utils/format";
 
 // "like_new" → "Like new"
 const toLabel = (value = "") => {
@@ -35,8 +28,12 @@ function DetailRow({ label, value }) {
 export default function AuctionDetail() {
   const { id } = useParams();
   const { data, loading, error, reload } = useApi(() => getAuction(id), id);
-
   const watchers = useAuctionSocket(id, reload);
+
+  const navigate = useNavigate();
+  const location = useLocation();
+  // "default" = this is the first page in the tab (opened from a shared link)
+  const canGoBack = location.key !== "default";
 
   const auction = data?.auction;
 
@@ -86,18 +83,25 @@ export default function AuctionDetail() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        to="/"
+      <button
+        type="button"
+        onClick={() => (canGoBack ? navigate(-1) : navigate("/"))}
         className="flex items-center gap-1.5 self-start text-[13px] font-medium text-stone-600 hover:text-stone-900"
       >
-        <ArrowLeft size={15} /> Back to auctions
-      </Link>
+        <ArrowLeft size={15} /> {canGoBack ? "Back" : "Back to auctions"}
+      </button>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[1fr_360px]">
-        {/* Left: gallery + info */}
-        <div className="flex flex-col gap-7">
+      {/* Mobile order: gallery → bid panel → info. Desktop: panel on the right, spanning both rows */}
+      <div className="grid gap-x-8 gap-y-7 lg:grid-cols-[1fr_360px]">
+        <div className="lg:col-start-1">
           <ImageGallery images={auction.images} title={auction.title} />
+        </div>
 
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <BidPanel auction={auction} onBidPlaced={reload} />
+        </div>
+
+        <div className="flex flex-col gap-7 lg:col-start-1">
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
               {badge && (
@@ -110,7 +114,6 @@ export default function AuctionDetail() {
               <span className="text-xs font-medium uppercase tracking-wide text-stone-500">
                 {toLabel(auction.category)}
               </span>
-
               {watchers > 0 && (
                 <span className="flex items-center gap-1 text-xs text-stone-500">
                   <Eye size={14} /> {watchers} watching
@@ -149,6 +152,7 @@ export default function AuctionDetail() {
           {["live", "ended"].includes(auction.status) && (
             <BidHistory auctionId={auction._id} bidCount={auction.bidCount} />
           )}
+
           {auction.seller && (
             <section className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-tint text-sm font-semibold text-brand-dark">
@@ -164,9 +168,6 @@ export default function AuctionDetail() {
             </section>
           )}
         </div>
-
-        {/* Right: bid panel */}
-        <BidPanel auction={auction} onBidPlaced={reload} />
       </div>
     </div>
   );
