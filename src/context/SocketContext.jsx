@@ -3,7 +3,7 @@ import { io } from "socket.io-client";
 import { SOCKET_URL } from "../config";
 import { TOKEN_KEY } from "../api/client";
 import useAuth from "../hooks/useAuth";
-import { SocketContext } from "./socket-context";
+import { SocketContext } from "./socket-context.js";
 
 // One socket for the whole app. A new one is made when the user logs in or out,
 // so the server always knows who is connected.
