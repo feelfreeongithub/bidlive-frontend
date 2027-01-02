@@ -7,7 +7,7 @@ import ImageGallery from "../components/auction/ImageGallery";
 import EmptyState from "../components/ui/EmptyState";
 import BidPanel from "../components/auction/BidPanel";
 import BidHistory from "../components/auction/BidHistory";
-import { STATUS_BADGE } from "../utils/status";
+import { conditionLabel, STATUS_BADGE } from "../utils/status";
 import { formatDateTime, formatPrice, getInitials } from "../utils/format";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 
@@ -133,7 +133,10 @@ export default function AuctionDetail() {
           <section className="rounded-2xl border border-stone-200 bg-white px-5 py-2">
             <h2 className="sr-only">Details</h2>
             <dl className="divide-y divide-stone-100">
-              <DetailRow label="Condition" value={toLabel(auction.condition)} />
+              <DetailRow
+                label="Condition"
+                value={conditionLabel(auction.condition)}
+              />
               <DetailRow
                 label="Starting price"
                 value={formatPrice(auction.startingPrice)}

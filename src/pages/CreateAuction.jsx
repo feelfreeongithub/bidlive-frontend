@@ -4,6 +4,7 @@ import { ImagePlus, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { createAuction } from "../api/auctions";
 import useDocumentTitle from "../hooks/useDocumentTitle";
+import { CONDITIONS } from "../utils/status";
 
 const CATEGORIES = [
   "electronics",
@@ -13,12 +14,7 @@ const CATEGORIES = [
   "fashion",
   "other",
 ];
-const CONDITIONS = [
-  { value: "new", label: "New" },
-  { value: "like_new", label: "Like new" },
-  { value: "used", label: "Used" },
-  { value: "refurbished", label: "Refurbished" },
-];
+
 const MAX_IMAGES = 5;
 const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
 
