@@ -16,15 +16,12 @@ export default function MyAuctions() {
   const [tab, setTab] = useState("all");
   const [deletingId, setDeletingId] = useState(null);
   const { data, loading, error, reload } = useApi(
-    () => getMyAuctions(),
+    () => getMyAuctions({ limit: 50 }),
     "my-auctions",
   );
 
   const auctions = data?.auctions || [];
-  const counts = auctions.reduce(
-    (acc, a) => ({ ...acc, [a.status]: (acc[a.status] || 0) + 1 }),
-    { all: auctions.length },
-  );
+  const counts = { ...data?.counts, all: data?.counts?.total ?? 0 };
   const shown =
     tab === "all" ? auctions : auctions.filter((a) => a.status === tab);
 
