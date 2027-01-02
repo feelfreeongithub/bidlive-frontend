@@ -145,8 +145,10 @@ export default function AuctionDetail() {
             </dl>
           </section>
 
-          <BidHistory auctionId={auction._id} bidCount={auction.bidCount} />
-
+          {/* Only live and ended auctions can have bids (the API returns 404 for the rest) */}
+          {["live", "ended"].includes(auction.status) && (
+            <BidHistory auctionId={auction._id} bidCount={auction.bidCount} />
+          )}
           {auction.seller && (
             <section className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-tint text-sm font-semibold text-brand-dark">
