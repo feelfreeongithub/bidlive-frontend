@@ -5,6 +5,7 @@ import { getStats } from "../api/admin";
 import StatsOverview from "../components/admin/StatsOverview";
 import ApprovalsList from "../components/admin/ApprovalsList";
 import UsersTable from "../components/admin/UsersTable";
+import useDocumentTitle from "../hooks/useDocumentTitle";
 
 const TABS = [
   { value: "overview", label: "Overview", icon: LayoutDashboard },
@@ -13,6 +14,7 @@ const TABS = [
 ];
 
 export default function AdminDashboard() {
+  useDocumentTitle("Admin");
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get("tab");
   const tab = TABS.some((t) => t.value === requested) ? requested : "overview";

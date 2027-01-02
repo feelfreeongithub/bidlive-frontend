@@ -4,8 +4,10 @@ import useApi from "../hooks/useApi";
 import { getMyWins } from "../api/me";
 import EmptyState from "../components/ui/EmptyState";
 import { formatDateTime, formatPrice } from "../utils/format";
+import useDocumentTitle from "../hooks/useDocumentTitle";
 
 export default function Won() {
+  useDocumentTitle("Won auctions");
   const { data, loading, error, reload } = useApi(
     () => getMyWins({ limit: 50 }),
     "my-wins",

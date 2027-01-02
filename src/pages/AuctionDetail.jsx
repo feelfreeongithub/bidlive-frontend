@@ -9,6 +9,7 @@ import BidPanel from "../components/auction/BidPanel";
 import BidHistory from "../components/auction/BidHistory";
 import { STATUS_BADGE } from "../utils/status";
 import { formatDateTime, formatPrice, getInitials } from "../utils/format";
+import useDocumentTitle from "../hooks/useDocumentTitle";
 
 // "like_new" → "Like new"
 const toLabel = (value = "") => {
@@ -28,6 +29,7 @@ function DetailRow({ label, value }) {
 export default function AuctionDetail() {
   const { id } = useParams();
   const { data, loading, error, reload } = useApi(() => getAuction(id), id);
+  useDocumentTitle(data?.auction?.title);
   const watchers = useAuctionSocket(id, reload);
 
   const navigate = useNavigate();

@@ -7,6 +7,7 @@ import { getAuctions } from "../api/auctions";
 import AuctionCardSkeleton from "../components/auction/AuctionCardSkeleton";
 import EmptyState from "../components/ui/EmptyState";
 import Pagination from "../components/ui/Pagination";
+import useDocumentTitle from "../hooks/useDocumentTitle";
 
 const CATEGORIES = [
   { value: "", label: "All" },
@@ -29,6 +30,7 @@ const SORTS = [
 const LIMIT = 12;
 
 export default function Home() {
+  useDocumentTitle();
   // Filters live in the URL: /?category=art&sort=newest&search=camera&page=2
   const [searchParams, setSearchParams] = useSearchParams();
   const category = searchParams.get("category") || "";

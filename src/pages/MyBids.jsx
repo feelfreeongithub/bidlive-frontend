@@ -6,6 +6,7 @@ import useSocket from "../hooks/useSocket";
 import { getMyBids } from "../api/me";
 import EmptyState from "../components/ui/EmptyState";
 import { formatDateTime, formatPrice } from "../utils/format";
+import useDocumentTitle from "../hooks/useDocumentTitle";
 
 const TABS = [
   { value: "active", label: "Active" },
@@ -21,6 +22,7 @@ const STATE = {
 };
 
 export default function MyBids() {
+  useDocumentTitle("My bids");
   const socket = useSocket();
   const [tab, setTab] = useState("active");
   const { data, loading, error, reload } = useApi(

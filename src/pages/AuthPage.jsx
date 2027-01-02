@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import useAuth from "../hooks/useAuth";
 import { getRedirectPath } from "../utils/routes";
+import useDocumentTitle from "../hooks/useDocumentTitle";
 
 function Field({ id, label, ...inputProps }) {
   return (
@@ -80,10 +81,11 @@ export default function AuthPage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const isSignup = mode === "signup";
+  useDocumentTitle(isSignup ? "Sign up" : "Log in");
+
   // Logged in (already, or just now): send them to the right page for their role
   if (user) return <Navigate to={getRedirectPath(from, user.role)} replace />;
-
-  const isSignup = mode === "signup";
 
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });

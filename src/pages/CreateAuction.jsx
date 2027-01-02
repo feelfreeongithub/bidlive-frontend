@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ImagePlus, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { createAuction } from "../api/auctions";
+import useDocumentTitle from "../hooks/useDocumentTitle";
 
 const CATEGORIES = [
   "electronics",
@@ -40,6 +41,7 @@ function Field({ label, htmlFor, hint, children }) {
 }
 
 export default function CreateAuction() {
+  useDocumentTitle("Sell an item");
   const navigate = useNavigate();
   const [form, setForm] = useState({
     title: "",

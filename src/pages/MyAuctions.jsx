@@ -8,11 +8,13 @@ import { deleteAuction } from "../api/auctions";
 import EmptyState from "../components/ui/EmptyState";
 import { STATUS_BADGE } from "../utils/status";
 import { formatDateTime, formatPrice } from "../utils/format";
+import useDocumentTitle from "../hooks/useDocumentTitle";
 
 const TABS = ["all", "pending", "approved", "live", "ended", "rejected"];
 const DELETABLE = ["pending", "rejected"];
 
 export default function MyAuctions() {
+  useDocumentTitle("My auctions");
   const [tab, setTab] = useState("all");
   const [deletingId, setDeletingId] = useState(null);
   const { data, loading, error, reload } = useApi(
